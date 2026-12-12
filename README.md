@@ -4,14 +4,36 @@
 
 # NetSpeedMonitor
 
-An ultra-lightweight (< 250 KB) Windows utility written in pure C (Win32 API & WinHTTP) that monitors real-time Wi-Fi and LAN network speeds from the System Tray and includes a built-in multi-threaded Internet Speedtest. Fully standalone and compatible with Windows 10, Windows 11, and future Windows versions.
+An ultra-lightweight Windows utility written in pure C (Win32 API, WinHTTP & ETW) that monitors real-time Wi-Fi and LAN network speeds from the System Tray, tracks per-application network bandwidth, and includes a built-in multi-threaded Internet Speedtest. Fully standalone and compatible with Windows 10, Windows 11, and future Windows versions.
+
+## Available Editions
+
+This repository provides two editions under **Releases** so you can choose the experience that fits your needs:
+
+| Feature | Standard Edition (`v1.0`) | Per-App Edition (Latest) |
+| :--- | :---: | :---: |
+| Real-time Wi-Fi & LAN speed | ✅ | ✅ |
+| Built-in Cloudflare Speedtest | ✅ | ✅ |
+| Bilingual UI (English / Vietnamese) | ✅ | ✅ |
+| Start with Windows (no Admin needed) | ✅ | ✅ |
+| Hover Display | Native Windows Tooltip | Custom GDI Tray Popup |
+| **Real-time Per-App Speed (TCP/UDP)** | ❌ | ✅ *(Optional Admin)* |
+
+- Choose **Standard Edition (`v1.0`)** if you prefer the most minimal footprint with a native system tooltip and zero Administrator prompts.
+- Choose **Per-App Edition (Latest)** if you want to see which specific apps are consuming your bandwidth right below the live Download/Upload speeds.
 
 ## Key Features
 
 ### Real-Time System Tray Monitoring
 - **Flexible Wi-Fi & LAN Detection:** Automatically reads physical Wi-Fi and Ethernet (LAN) adapters using 64-bit Windows IP Helper counters (`GetIfTable2`), filtering out virtual, VPN, and loopback interfaces.
-- **Live Hover Tooltip:** Hover over the taskbar tray icon to view real-time Download and Upload speeds (updated every second). Automatically displays Wi-Fi, LAN, or both simultaneously when active.
+- **Instant Hover Display:** Hover over the taskbar tray icon to view real-time Download and Upload speeds (updated every second). Automatically displays Wi-Fi, LAN, or both simultaneously when active.
 - **Customizable Modes & Units:** Right-click the tray icon to switch between **Auto (Wi-Fi & LAN)**, **Wi-Fi Only**, or **LAN Only**, and toggle between **KB/s–MB/s** and **Kbps–Mbps**.
+
+### Real-Time Per-App Network Monitoring *(Per-App Edition)*
+- **Live Per-App Traffic List:** Displays the top bandwidth-consuming applications right below the total Up/Down speeds inside a flicker-free, double-buffered GDI tray popup.
+- **Accurate Kernel-Level Tracking (ETW):** Uses a dedicated `Microsoft-Windows-Kernel-Network` ETW real-time trace session to accurately measure both **TCP and UDP** traffic across **IPv4 and IPv6** (capturing browsers/QUIC, streaming, games, and background services) while excluding local loopback (`127.0.0.1` / `::1`) and never conflicting with Task Manager or Resource Monitor.
+- **Smart Process Grouping:** Automatically merges multi-process applications (such as multiple `chrome.exe` or `msedge.exe` tabs) into a single clean row sorted by total bandwidth usage.
+- **On-Demand Administrator Elevation:** Runs normally without Administrator privileges (preserving seamless auto-startup). Click **Enable Per-App Monitor (Admin)** directly inside the popup or tray menu whenever you want to activate per-app tracking.
 
 ### Built-In Internet Speedtest
 - **4 Key Metrics:** Measures **Download** (Mbps & ≈ MB/s), **Upload** (Mbps & ≈ MB/s), **Ping** (ms), and **Jitter** (ms) using Cloudflare's global network (`speed.cloudflare.com`).
@@ -19,16 +41,17 @@ An ultra-lightweight (< 250 KB) Windows utility written in pure C (Win32 API & W
 - **Flicker-Free Native UI:** Compact double-buffered Win32 window displaying live updating metrics, progress bar, **Cancel / Test Again**, and **Close** controls. Runs on background threads so tray monitoring never freezes.
 
 ### Usability & System Integration
-- **Bilingual Interface (EN / VI):** Defaults to **English** with instant switching to **Vietnamese** across the tray tooltip, context menu, and Speedtest window. The selected language is automatically saved in the Windows Registry (`HKCU\Software\NetSpeedMonitor`).
+- **Bilingual Interface (EN / VI):** Defaults to **English** with instant switching to **Vietnamese** across the tray display, context menu, and Speedtest window. The selected language is automatically saved in the Windows Registry (`HKCU\Software\NetSpeedMonitor`).
 - **Start with Windows:** Toggle auto-startup directly from the right-click menu (`HKCU\...\Run`) without requiring Administrator privileges.
 - **Reliable & Portable:** Packaged as a single standalone `.exe` with zero external dependencies, single-instance protection, and automatic tray icon recovery if Windows Explorer restarts.
 
 ## Download & Usage
 1. Go to the **Releases** section on the right sidebar of this repository.
-2. Download `NetSpeedMonitor.exe` from the latest release.
+2. Download `NetSpeedMonitor.exe` from either the **Latest (Per-App Edition)** release or **`v1.0` (Standard Edition)**.
 3. Run the `.exe` directly (if Windows hides the new tray icon, click the `^` arrow on the right side of the taskbar and drag the icon out to pin it).
 4. **Controls:**
-   - **Hover** over the tray icon to view real-time network speeds.
+   - **Hover** (or **left-click** on Per-App Edition) on the tray icon to view real-time network speeds and active applications.
+   - Click **Enable Per-App Monitor (Admin)** in the popup or right-click menu *(Per-App Edition)* to grant ETW permission for per-app speed tracking.
    - **Double-click** the tray icon (or right-click → **Internet Speedtest**) to run a speed test.
    - **Right-click** the tray icon to switch adapter mode, speed unit, language (**English / Tiếng Việt**), or toggle **Start with Windows**.
 
@@ -37,7 +60,11 @@ An ultra-lightweight (< 250 KB) Windows utility written in pure C (Win32 API & W
 ## Project Structure
 ```text
 NetSpeedMonitor/
-├── main.c          # System tray app, Wi-Fi/LAN monitoring, menu, Registry settings
+├── main.c          # System tray app, Wi-Fi/LAN monitoring, menu, elevation, Registry settings
+├── appmon.c        # ETW per-process network monitor (TCP/UDP, IPv4/IPv6) [Per-App Edition]
+├── appmon.h        # Per-app monitor declarations [Per-App Edition]
+├── traypopup.c     # Double-buffered GDI floating tray popup UI [Per-App Edition]
+├── traypopup.h     # Tray popup declarations [Per-App Edition]
 ├── speedtest.c     # Multi-threaded WinHTTP speedtest engine & GDI UI window
 ├── speedtest.h     # Speedtest module declarations
 ├── lang.h          # Bilingual EN/VI string helper
