@@ -144,6 +144,14 @@ NetSpeedMonitor/
 └── traypopup.h     # Tray popup interface
 ```
 
+## Support the Developer
+
+**NetSpeedMonitor** is free, open-source, and lightweight with zero ads or tracking. If it saves you time or helps monitor your network every day, consider buying me a coffee via **PayPal**:
+
+- **PayPal:** [Donate via PayPal](https://paypal.me/phongnhatran2003)
+
+Every contribution helps support ongoing maintenance, bug fixes, and future updates.
+
 ## License
 
 Distributed under the [MIT License](LICENSE).
