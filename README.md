@@ -150,8 +150,6 @@ NetSpeedMonitor/
 
 - **PayPal:** [Donate via PayPal](https://paypal.me/phongnhatran2003)
 
-Every contribution helps support ongoing maintenance, bug fixes, and future updates.
-
 ## License
 
 Distributed under the [MIT License](LICENSE).
