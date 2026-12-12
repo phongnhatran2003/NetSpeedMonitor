@@ -1,103 +1,149 @@
-<p align="center">
-  <b>English</b> | <a href="README.vi.md">Tiếng Việt</a>
-</p>
+<div align="center">
 
 # NetSpeedMonitor
 
-An ultra-lightweight Windows utility written in pure C (Win32 API, WinHTTP & ETW) that monitors real-time Wi-Fi and LAN network speeds from the System Tray, tracks per-application network bandwidth, and includes a built-in multi-threaded Internet Speedtest. Fully standalone and compatible with Windows 10, Windows 11, and future Windows versions.
+**Ultra-lightweight standalone Windows network monitor & speedtest written in pure C**
 
-## Available Editions
+[![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011%2B-0078D6?style=flat-square&logo=windows)](https://github.com/phongnhatran2003/NetSpeedMonitor/releases)
+[![Language](https://img.shields.io/badge/Language-Pure%20C%20(Win32)-555555?style=flat-square&logo=c)](#project-structure)
+[![Compiler](https://img.shields.io/badge/Build-Zig%20CC-F7A41D?style=flat-square&logo=zig)](#build-from-source)
+[![Release](https://img.shields.io/github/v/release/phongnhatran2003/NetSpeedMonitor?style=flat-square&color=16A34A&label=Release)](https://github.com/phongnhatran2003/NetSpeedMonitor/releases)
+[![License](https://img.shields.io/badge/License-MIT-0E7490?style=flat-square)](LICENSE)
 
-This repository provides two editions under **Releases** so you can choose the experience that fits your needs:
+**English** · [Tiếng Việt](README.vi.md)
 
-| Feature | Standard Edition (`v1.0`) | Per-App Edition (Latest) |
+[Editions](#editions) • [Features](#features) • [Quick Start](#quick-start) • [Build from Source](#build-from-source) • [Custom App Icon](#custom-app-icon) • [Project Structure](#project-structure)
+
+</div>
+
+---
+
+**NetSpeedMonitor** is a portable, single-file Windows System Tray utility built directly on native **Win32 API**, **IP Helper (`GetIfTable2`)**, **WinHTTP**, and **ETW**—requiring zero external runtimes, frameworks, or installation.
+
+## Editions
+
+Both editions are maintained from the **same codebase** and published side by side on the [Releases](https://github.com/phongnhatran2003/NetSpeedMonitor/releases) page:
+
+| Capability | Standard Edition | Per-App Edition |
 | :--- | :---: | :---: |
-| Real-time Wi-Fi & LAN speed | ✅ | ✅ |
-| Built-in Cloudflare Speedtest | ✅ | ✅ |
-| Bilingual UI (English / Vietnamese) | ✅ | ✅ |
-| Start with Windows (no Admin needed) | ✅ | ✅ |
-| Hover Display | Native Windows Tooltip | Custom GDI Tray Popup |
-| **Real-time Per-App Speed (TCP/UDP)** | ❌ | ✅ *(Optional Admin)* |
+| Real-time Wi-Fi & Ethernet (LAN) monitoring | ✅ | ✅ |
+| Multi-threaded Cloudflare Speedtest (Down / Up / Ping / Jitter) | ✅ | ✅ |
+| Bilingual interface (English & Vietnamese, Registry-saved) | ✅ | ✅ |
+| Start with Windows (zero Admin required) | ✅ | ✅ |
+| Tray Hover Display | Native Windows Tooltip | Double-Buffered GDI Popup |
+| **Live Per-App Speed (TCP & UDP, IPv4 & IPv6)** | — | ✅ *(On-demand Admin)* |
+| **Smart Multi-Process Grouping** *(e.g. browser tabs)* | — | ✅ |
 
-- Choose **Standard Edition (`v1.0`)** if you prefer the most minimal footprint with a native system tooltip and zero Administrator prompts.
-- Choose **Per-App Edition (Latest)** if you want to see which specific apps are consuming your bandwidth right below the live Download/Upload speeds.
+- **Standard Edition:** Built for minimalists who want the smallest possible footprint, a native system tooltip, and zero UAC/Administrator prompts.
+- **Per-App Edition:** Built for visibility—displays the top bandwidth-consuming applications right beneath your live Download/Upload speeds inside a crisp floating popup.
 
-## Key Features
+## Features
 
 ### Real-Time System Tray Monitoring
-- **Flexible Wi-Fi & LAN Detection:** Automatically reads physical Wi-Fi and Ethernet (LAN) adapters using 64-bit Windows IP Helper counters (`GetIfTable2`), filtering out virtual, VPN, and loopback interfaces.
-- **Instant Hover Display:** Hover over the taskbar tray icon to view real-time Download and Upload speeds (updated every second). Automatically displays Wi-Fi, LAN, or both simultaneously when active.
-- **Customizable Modes & Units:** Right-click the tray icon to switch between **Auto (Wi-Fi & LAN)**, **Wi-Fi Only**, or **LAN Only**, and toggle between **KB/s–MB/s** and **Kbps–Mbps**.
+- **Physical Adapter Detection:** Reads 64-bit network counters via `GetIfTable2` for active physical Wi-Fi and Ethernet adapters, automatically filtering out virtual, VPN, and loopback interfaces.
+- **Flexible Modes & Units:** Right-click the tray icon to switch between **Auto (Wi-Fi & LAN)**, **Wi-Fi Only**, or **LAN Only**, and toggle between **KB/s–MB/s** and **Kbps–Mbps**.
+- **Instant Display Refresh:** Switching modes, units, or language updates the display immediately without resetting the active measurement interval.
 
-### Real-Time Per-App Network Monitoring *(Per-App Edition)*
-- **Live Per-App Traffic List:** Displays the top bandwidth-consuming applications right below the total Up/Down speeds inside a flicker-free, double-buffered GDI tray popup.
-- **Accurate Kernel-Level Tracking (ETW):** Uses a dedicated `Microsoft-Windows-Kernel-Network` ETW real-time trace session to accurately measure both **TCP and UDP** traffic across **IPv4 and IPv6** (capturing browsers/QUIC, streaming, games, and background services) while excluding local loopback (`127.0.0.1` / `::1`) and never conflicting with Task Manager or Resource Monitor.
-- **Smart Process Grouping:** Automatically merges multi-process applications (such as multiple `chrome.exe` or `msedge.exe` tabs) into a single clean row sorted by total bandwidth usage.
-- **On-Demand Administrator Elevation:** Runs normally without Administrator privileges (preserving seamless auto-startup). Click **Enable Per-App Monitor (Admin)** directly inside the popup or tray menu whenever you want to activate per-app tracking.
+### Per-App Network Tracking *(Per-App Edition)*
+- **Kernel-Level Accuracy (ETW):** Runs an isolated `Microsoft-Windows-Kernel-Network` real-time trace session to capture both **TCP and UDP** traffic across **IPv4 and IPv6** (browsers/QUIC, streaming, online games, background services). Excludes local loopback (`127.x.x.x` / `::1`) and never conflicts with Task Manager or Resource Monitor.
+- **Clean Process Grouping:** Automatically aggregates multiple processes sharing the same executable name (such as `chrome.exe` or `msedge.exe`) into a single row sorted by total bandwidth.
+- **Non-Intrusive Floating Popup:** Flicker-free double-buffered GDI card that appears on hover or click without stealing window focus, auto-hiding cleanly when the cursor leaves.
+- **On-Demand Elevation:** Starts normally without Administrator privileges (keeping auto-startup seamless). Click **Enable Per-App Monitor (Admin)** inside the popup or tray menu whenever you want to activate per-app tracking.
 
 ### Built-In Internet Speedtest
-- **4 Key Metrics:** Measures **Download** (Mbps & ≈ MB/s), **Upload** (Mbps & ≈ MB/s), **Ping** (ms), and **Jitter** (ms) using Cloudflare's global network (`speed.cloudflare.com`).
-- **Accurate Multi-Threaded Engine:** Uses native Windows `WinHTTP` over HTTPS with 4 concurrent threads (6 seconds per transfer phase, discarding the initial 0.8s TCP slow-start warm-up) for reliable results without bundling heavy libraries.
-- **Flicker-Free Native UI:** Compact double-buffered Win32 window displaying live updating metrics, progress bar, **Cancel / Test Again**, and **Close** controls. Runs on background threads so tray monitoring never freezes.
+- **4 Core Metrics:** Measures **Download** (Mbps & ≈ MB/s), **Upload** (Mbps & ≈ MB/s), **Ping** (ms), and **Jitter** (ms) against Cloudflare's global edge (`speed.cloudflare.com`).
+- **4-Thread WinHTTP Engine:** Uses native Windows HTTPS sockets with 4 concurrent worker threads (6 seconds per phase, discarding the initial 0.8s TCP slow-start warm-up) on background threads so tray monitoring never stalls.
 
-### Usability & System Integration
-- **Bilingual Interface (EN / VI):** Defaults to **English** with instant switching to **Vietnamese** across the tray display, context menu, and Speedtest window. The selected language is automatically saved in the Windows Registry (`HKCU\Software\NetSpeedMonitor`).
-- **Start with Windows:** Toggle auto-startup directly from the right-click menu (`HKCU\...\Run`) without requiring Administrator privileges.
-- **Reliable & Portable:** Packaged as a single standalone `.exe` with zero external dependencies, single-instance protection, and automatic tray icon recovery if Windows Explorer restarts.
+### Native Windows Integration
+- **Bilingual UI (EN / VI):** Defaults to **English** and switches instantly to **Vietnamese** across the tray UI, context menu, and Speedtest window (`HKCU\Software\NetSpeedMonitor`).
+- **Start with Windows:** Toggles `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` directly from the tray menu without requiring Administrator rights.
+- **Resilient Runtime:** Enforces single-instance execution and automatically restores the tray icon if Windows Explorer restarts.
 
-## Download & Usage
-1. Go to the **Releases** section on the right sidebar of this repository.
-2. Download `NetSpeedMonitor.exe` from either the **Latest (Per-App Edition)** release or **`v1.0` (Standard Edition)**.
-3. Run the `.exe` directly (if Windows hides the new tray icon, click the `^` arrow on the right side of the taskbar and drag the icon out to pin it).
-4. **Controls:**
-   - **Hover** (or **left-click** on Per-App Edition) on the tray icon to view real-time network speeds and active applications.
-   - Click **Enable Per-App Monitor (Admin)** in the popup or right-click menu *(Per-App Edition)* to grant ETW permission for per-app speed tracking.
-   - **Double-click** the tray icon (or right-click → **Internet Speedtest**) to run a speed test.
-   - **Right-click** the tray icon to switch adapter mode, speed unit, language (**English / Tiếng Việt**), or toggle **Start with Windows**.
+## Quick Start
 
-> **Note:** Closing the Speedtest window cancels any ongoing test and hides the window while keeping the tray monitor running in the background. To quit completely, right-click the tray icon and select **Exit**.
+1. Download `NetSpeedMonitor.exe` for your preferred edition from the [Releases](https://github.com/phongnhatran2003/NetSpeedMonitor/releases) page.
+2. Run the executable directly—no installer needed. *(If Windows hides the icon in the overflow tray, click `^` on the taskbar and drag it out to pin it.)*
 
-## Project Structure
-```text
-NetSpeedMonitor/
-├── main.c          # System tray app, Wi-Fi/LAN monitoring, menu, elevation, Registry settings
-├── appmon.c        # ETW per-process network monitor (TCP/UDP, IPv4/IPv6) [Per-App Edition]
-├── appmon.h        # Per-app monitor declarations [Per-App Edition]
-├── traypopup.c     # Double-buffered GDI floating tray popup UI [Per-App Edition]
-├── traypopup.h     # Tray popup declarations [Per-App Edition]
-├── speedtest.c     # Multi-threaded WinHTTP speedtest engine & GDI UI window
-├── speedtest.h     # Speedtest module declarations
-├── lang.h          # Bilingual EN/VI string helper
-├── resource.rc     # Embedded application icon & Windows version metadata
-├── build.py        # Python build script (icon generator + ziglang cc compiler)
-└── icon.png        # Source application icon (optional)
-```
+| Interaction | Action |
+| :--- | :--- |
+| **Hover** *(or Left-click in Per-App Edition)* | View live Wi-Fi / LAN speeds and active per-app bandwidth |
+| **Double-click** tray icon | Open the built-in Cloudflare Speedtest window |
+| **Right-click** tray icon | Switch mode, unit, language (**EN / VI**), auto-start, Admin mode, or Exit |
+| **Close** Speedtest window | Cancels any active test and hides the window; tray monitoring continues |
 
 ## Build from Source
-Requires Python 3 installed on your machine (no Visual Studio or MinGW installation needed):
+
+Only **Python 3** is required—no Visual Studio, MSVC, or MinGW installation needed.
+
+### 1. Install Build Dependencies
 
 ```bash
 pip install ziglang pillow
+```
+
+### 2. Choose Your Edition & Compile
+
+`build.py` automatically detects the presence of the 4 Per-App module files (`appmon.h`, `appmon.c`, `traypopup.h`, `traypopup.c`) and sets `-DENABLE_PER_APP` accordingly:
+
+#### Build Per-App Edition *(Default)*
+Keep all repository files intact and run:
+
+```bash
 python build.py
 ```
 
-Once completed, `NetSpeedMonitor.exe` will be generated in the project's root directory and launched automatically.
+- Output: `NetSpeedMonitor.exe` compiled with `ENABLE_PER_APP=1` (GDI tray popup + ETW per-app tracking + on-demand Admin elevation).
 
-## Customizing the App Icon
-`build.py` automatically embeds the icon into the `.exe` in the following priority order: `icon.png` → `app.ico` → built-in generated icon. To use your own icon before running `python build.py`, choose **one of the three options** below:
+#### Build Standard Edition
+Delete or move the 4 Per-App module files out of the project root before building:
 
-1. **Using a PNG image (Recommended – easiest):**
-   - Prepare a square `.png` image (transparent background recommended, at least `256×256` px for crisp rendering).
-   - Overwrite the existing `icon.png` in the project directory.
-   - Run `python build.py` — the script automatically converts `icon.png` into a multi-resolution `app.ico` (`16×16`, `32×32`, `48×48`, `256×256`) and embeds it into the `.exe`.
+```powershell
+# PowerShell
+Remove-Item appmon.h, appmon.c, traypopup.h, traypopup.c
+python build.py
+```
 
-2. **Using an existing `.ico` file:**
-   - **Delete `icon.png`** from the project directory (otherwise the script will overwrite `app.ico` using `icon.png`).
-   - Copy your `.ico` file into the project directory and rename it to `app.ico`.
-   - Run `python build.py`.
+- Output: `NetSpeedMonitor.exe` compiled with `ENABLE_PER_APP=0` (native Windows tooltip only, zero ETW or elevation code included).
 
-3. **Using the auto-generated minimal icon:**
-   - Delete both `icon.png` and `app.ico` from the project directory.
-   - Run `python build.py` to generate a minimal Up/Down arrow icon automatically.
+> [!NOTE]
+> If a previously built `NetSpeedMonitor.exe` is currently running with **Administrator privileges**, `build.py` cannot terminate it from a standard terminal. Right-click the tray icon and choose **Exit** before running `python build.py`.
 
-> **Note:** If File Explorer still shows the old icon after rebuilding due to the Windows Icon Cache, simply copy `NetSpeedMonitor.exe` to another folder or rename the file to refresh the icon immediately.
+## Custom App Icon
+
+`build.py` automatically embeds an application icon into `NetSpeedMonitor.exe` using the following priority chain:
+
+```text
+icon.png (auto-converted)  ──▶  app.ico (direct)  ──▶  Built-in generated icon
+```
+
+| Method | Steps Before Running `python build.py` |
+| :--- | :--- |
+| **1. Custom PNG *(Recommended)*** | Replace `icon.png` with your own square transparent `.png` (minimum `256×256` px). The build script automatically generates a multi-resolution `app.ico` (`16`, `32`, `48`, `256` px) and embeds it. |
+| **2. Pre-made `.ico` File** | **Delete `icon.png`** first (so it does not overwrite your file), place your icon in the root folder as `app.ico`, then build. |
+| **3. Built-in Minimal Icon** | Delete both `icon.png` and `app.ico`. `build.py` will programmatically render a clean Up/Down arrow icon. |
+
+> [!TIP]
+> If Windows File Explorer still displays the old icon after rebuilding due to the Windows Icon Cache, rename `NetSpeedMonitor.exe` or copy it to another folder to refresh the cached thumbnail immediately.
+
+## Project Structure
+
+```text
+NetSpeedMonitor/
+├── main.c          # System tray lifecycle, Wi-Fi/LAN counters, conditional dual-edition entry
+├── speedtest.c     # 4-thread WinHTTP Cloudflare speedtest engine & GDI window
+├── speedtest.h     # Speedtest module interface
+├── lang.h          # Bilingual EN / VI inline string helper
+├── resource.rc     # Embedded icon & Windows version metadata
+├── build.py        # Auto-detecting dual-edition compiler & icon pipeline (Zig CC)
+├── icon.png        # Optional custom PNG icon source
+│
+│   # Optional Per-App Edition modules (delete all 4 to compile Standard Edition)
+├── appmon.c        # ETW per-process network tracer (TCP/UDP, IPv4/IPv6)
+├── appmon.h        # Per-app monitor interface
+├── traypopup.c     # Flicker-free double-buffered GDI floating tray popup
+└── traypopup.h     # Tray popup interface
+```
+
+## License
+
+Distributed under the [MIT License](LICENSE).
