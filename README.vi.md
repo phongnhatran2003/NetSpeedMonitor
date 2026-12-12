@@ -144,6 +144,13 @@ NetSpeedMonitor/
 └── traypopup.h     # Khai báo giao tiếp cửa sổ nổi
 ```
 
+## Ủng hộ nhà phát triển
+
+**NetSpeedMonitor** được phát triển miễn phí, mã nguồn mở, gọn nhẹ và không quảng cáo. Nếu tiện ích này hữu ích cho công việc hoặc nhu cầu theo dõi mạng hằng ngày của bạn, bạn có thể gửi ly cà phê ủng hộ tôi qua **PayPal** hoặc **chuyển khoản ngân hàng**:
+
+- **PayPal:** [Ủng hộ qua PayPal](https://paypal.me/phongnhatran2003)
+- **Ngân hàng (MB Bank):** Số tài khoản `977898888999` *(TRẦN PHONG NHÃ)*
+
 ## Giấy phép
 
 Phát hành theo giấy phép mã nguồn mở [MIT License](LICENSE).
